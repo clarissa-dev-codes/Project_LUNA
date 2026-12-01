@@ -40,15 +40,21 @@ class LunaAPI:
     #to save the config.json permantely
     def __init__(self):
         self.config_path = os.path.join(get_app_dir(), 'config.json')
-        self.intitialize_default_config()
+        self.initialize_default_config()
 
     def initialize_default_config(self):
-        #make if not there (default)
+        """Creates a default config.json file automatically on first launch."""
         if not os.path.exists(self.config_path):
             default_config = {
                 "user_preferences": {
                     "title": "Ma'am",
                     "theme": "slate-lavender"
+                },
+                "dashboard_widgets": {
+                    "monitor": True,
+                    "clock": True,
+                    "scratchpad": True,
+                    "terminal": True
                 },
                 "custom_apps": {
                     "open github": {
@@ -96,6 +102,21 @@ class LunaAPI:
                 print(f"Error saving config.json: {e}")
                 return False
 
+    def toggle_widget(self, widget_name, state):
+        """Pins or hides a dashboard widget and saves the preference."""
+        config = self.get_config()
+        widgets = config.setdefault("dashboard_widgets", {
+            "monitor": True, "clock": True, "scratchpad": True, "terminal": True
+        })
+        
+        if widget_name not in widgets:
+            return None
+            
+        widgets[widget_name] = state
+        self.save_config(config)
+        return widgets
+
+
     def send_to_terminal(self, text):
         print(f"[UI Log]: {text}")
         return "Acknowledged, ma'am."
@@ -135,6 +156,30 @@ class LunaAPI:
                 config["user_preferences"]["title"] = new_title
                 self.save_config(config)
                 return {"status": "success", "msg": f"Preferences updated. I will address you as {new_title} from now on."}
+
+            # Toggle Dashboard Widgets ("hide monitor", "pin scratchpad", "show clock")
+            elif cmd.startswith(("pin ", "show ", "unpin ", "hide ")):
+                parts = cmd.split(" ", 1)
+                action = parts[0]
+                target = parts[1].strip()
+                
+                # Prevent hiding the terminal so the user never locks themselves out of typing commands
+                if target == "terminal" and action in ("unpin", "hide"):
+                    return {"status": "error", "msg": f"Cannot hide the System Terminal, {user_title}."}
+
+                new_state = action in ("pin", "show")
+                updated_widgets = self.toggle_widget(target, new_state)
+                
+                if updated_widgets is not None:
+                    status_word = "pinned to" if new_state else "hidden from"
+                    return {
+                        "status": "success",
+                        "msg": f"Widget '{target}' {status_word} your dashboard, {user_title}.",
+                        "widgets": updated_widgets
+                    }
+                return {"status": "error", "msg": f"Unknown widget '{target}'. Available: monitor, clock, scratchpad."}
+
+            
             elif cmd.startswith("set brain "):
                 provider = cmd[10:].strip()
                 valid_providers = config.get("ai_configuration", {}).get("providers", {}).keys()

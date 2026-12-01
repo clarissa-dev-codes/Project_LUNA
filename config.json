@@ -1,0 +1,35 @@
+{
+    "user_preferences": {
+        "title": "Ma'am",
+        "theme": "slate-lavender"
+    },
+    "dashboard_widgets": {
+        "monitor": true,
+        "clock": true,
+        "scratchpad": true,
+        "terminal": true
+    },
+    "custom_apps": {
+        "open github": {
+            "windows": "start https://github.com",
+            "linux": "xdg-open https://github.com",
+            "darwin": "open https://github.com"
+        }
+    },
+    "ai_configuration": {
+        "active_provider": "none",
+        "providers": {
+            "ollama": {
+                "host_url": "http://localhost:11434",
+                "model_name": "llama3.2:3b"
+            },
+            "open_claw": {
+                "endpoint_url": "http://localhost:8000/v1"
+            },
+            "cloud_api": {
+                "api_key": "",
+                "model_name": ""
+            }
+        }
+    }
+}

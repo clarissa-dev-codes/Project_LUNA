@@ -3,6 +3,16 @@ document.addEventListener('DOMContentLoaded', () => {
     initializeTerminalInput();
     setupScratchpadAutoSave(); //the saver pipeline
     setupMoonInteraction(); //for the interactive moon in the middle (LUNA)
+
+    //loads the saved widget visibility on startup
+    window.addEventListener('pywebviewready', async () => {
+        try {
+            const config = await window.pywebview.api.get_config();
+            if (config && config.dashboard_widgets) {
+                applyWidgetVisibility(config.dashboard_widgets);
+            }
+        } catch (err) {}
+    });
 });
 
 function setupMoonInteraction() {
@@ -41,7 +51,7 @@ function setupMoonInteraction() {
             moonCore.classList.remove('state-listening');
             moonCore.classList.add('state-idle');
 
-            terminalFeed.innerHTML += `<br>[${timeNow}] <span style="color: var(--card-slate-shadow);">Luna:</span> Standing by, ma'am.`;
+            terminalFeed.innerHTML += `<br>[${timeNow}] <span style="color: var(--card-slate-shadow);">Luna:</span> Standing by, ${userTitle}.`;
         }
 
         // Automatically scroll the terminal feed to the bottom so logs stay visible
@@ -121,6 +131,12 @@ function initializeTerminalInput() {
         try {
             // Secure asynchronous promise call to our Python app.py dispatcher
             const response = await window.pywebview.api.execute_ui_command(rawText);
+
+            //apply widget visibility if a pin/hide command ran
+            if (response.widgets) {
+                applyWidgetVisibility(response.widgets);
+            }
+
             const logColor = response.status === 'success' ? '#ffffff' : '#948fb0';
             terminalFeed.innerHTML += `<br><span style="color: var(--text-frosted-lilac);">[${timeNow}] Luna:</span> <span style="color: ${logColor};">${response.msg}</span>`;
         } catch (err) {
@@ -153,3 +169,26 @@ function initializeTerminalInput() {
         }
     });
 }
+
+function applyWidgetVisibility(widgets) {
+    if (!widgets) return;
+
+    const widgetMap = {
+        "monitor": "widget-tl",
+        "clock": "widget-tr",
+        "scratchpad": "widget-bl",
+        "terminal": "widget-br"
+    };
+
+    for (const [name, elementId] of Object.entries(widgetMap)) {
+        const card = document.getElementById(elementId);
+        if (card && typeof widgets[name] === "boolean") {
+            if (widgets[name]) {
+                card.classList.remove("widget-hidden");
+            } else {
+                card.classList.add("widget-hidden");
+            }
+        }
+    }
+}
+

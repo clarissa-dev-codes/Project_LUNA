@@ -177,3 +177,10 @@ textarea::placeholder {
     color: var(--text-frosted-lilac);
     line-height: 1.4;
 }
+
+.widget-card.widget-hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: scale(0.96);
+}
