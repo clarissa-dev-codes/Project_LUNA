@@ -108,17 +108,90 @@ function startDashboardClock() {
     setInterval(updateTime, 1000);
 }
 
+//calculates the exact SVG to animate the glowing data arcs to make it look cool
+// Stores the last 40 CPU readings for the live scrolling waveform
+const cpuHistory = new Array(40).fill(0);
+
 window.updateHardwareMetrics = function(cpu, ram, battery) {
-    const cpuEl = document.getElementById('cpu-load');
-    const ramEl = document.getElementById('ram-usage');
-    const batEl = document.getElementById('bat-level');
-    
-    if (cpuEl) cpuEl.textContent = `${cpu}%`;
-    if (ramEl) ramEl.textContent = `${ram}%`;
-    if (batEl) {
-        batEl.textContent = battery === "100" ? "A/C Power" : `${battery}%`;
+    const circumference = 276.46; // 2 * Math.PI * 44
+    const cpuNum = Math.max(0, Math.min(100, Number(cpu) || 0));
+    const ramNum = Math.max(0, Math.min(100, Number(ram) || 0));
+
+    // 1. Update Multi-Ring Reactor Gauges
+    function setReactorArc(arcId, textId, percent) {
+        const arc = document.getElementById(arcId);
+        const label = document.getElementById(textId);
+        if (arc) {
+            arc.style.strokeDashoffset = circumference - (percent / 100) * circumference;
+        }
+        if (label) {
+            label.textContent = `${Math.round(percent)}%`;
+        }
     }
+
+    setReactorArc('cpu-arc', 'cpu-load', cpuNum);
+    setReactorArc('ram-arc', 'ram-usage', ramNum);
+
+    // 2. Update Live Scrolling CPU Waveform Graph
+    cpuHistory.push(cpuNum);
+    if (cpuHistory.length > 40) cpuHistory.shift();
+
+    const peakEl = document.getElementById('wave-peak');
+    if (peakEl) peakEl.textContent = `PEAK: ${Math.round(Math.max(...cpuHistory))}%`;
+
+    const canvas = document.getElementById('cpu-waveform');
+    if (canvas) {
+        const ctx = canvas.getContext('2d');
+        const w = canvas.width;
+        const h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+
+        // Draw subtle horizontal baseline
+        ctx.strokeStyle = 'rgba(148, 143, 176, 0.2)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(0, h / 2);
+        ctx.lineTo(w, h / 2);
+        ctx.stroke();
+
+        // Draw glowing lilac CPU waveform line
+        ctx.strokeStyle = '#d3c4e3';
+        ctx.lineWidth = 1.8;
+        ctx.shadowColor = '#fdf3ff';
+        ctx.shadowBlur = 6;
+        ctx.beginPath();
+
+        const step = w / (cpuHistory.length - 1);
+        cpuHistory.forEach((val, idx) => {
+            const x = idx * step;
+            const y = h - (val / 100) * (h - 6) - 3;
+            if (idx === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+    }
+
+    // 3. Update Segmented Power / Battery Meter
+    const batEl = document.getElementById('bat-level');
+    const segments = document.querySelectorAll('#bat-segments .seg-block');
+    let batPercent = 100;
+
+    if (battery === "100" && !navigator.battery) {
+        if (batEl) batEl.textContent = "A/C ONLINE";
+        batPercent = 100;
+    } else {
+        batPercent = Math.max(0, Math.min(100, Number(battery) || 0));
+        if (batEl) batEl.textContent = `${batPercent}%`;
+    }
+
+    const activeCount = Math.round((batPercent / 100) * segments.length);
+    segments.forEach((seg, idx) => {
+        if (idx < activeCount) seg.classList.add('active');
+        else seg.classList.remove('active');
+    });
 }
+
 
 
 function initializeTerminalInput() {

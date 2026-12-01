@@ -10,13 +10,90 @@
 
     <!-- Main Dashboard Layer -->
     <div class="dashboard-grid">
-        <!-- Top Left Widget -->
+        <!-- Top Left Widget with Circular Radial Gauges -->
         <div class="widget-card top-left" id="widget-tl">
-            <h3>System Monitor</h3>
-            <div class="widget-content">
-                <p>CPU: <span id="cpu-load">--%</span></p>
-                <p>RAM: <span id="ram-usage">--%</span></p>
-                <p>BAT: <span id="bat-level">--%</span></p>
+            <h3>System Telemetry</h3>
+            <div class="widget-content telemetry-hud-grid">
+                
+                <!-- Top Row: Two Large Multi-Ring Arc Gauges with Callout Lines -->
+                <div class="hud-rings-row">
+                    
+                    <!-- CPU Multi-Ring Reactor Gauge -->
+                    <div class="hud-reactor-unit">
+                        <div class="hud-callout-header">
+                            <span class="callout-tag">CORE_01 // ACTIVE</span>
+                            <div class="callout-line"></div>
+                        </div>
+                        <div class="reactor-svg-box">
+                            <svg class="reactor-svg" viewBox="0 0 160 140">
+                                <!-- Outer Glowing Side Brackets (Inspired by Image 4) -->
+                                <path class="reactor-bracket" d="M 18 42 A 64 64 0 0 0 18 98" />
+                                <path class="reactor-bracket" d="M 142 42 A 64 64 0 0 1 142 98" />
+                                <!-- Fine Rotating Ruler Ring -->
+                                <circle class="reactor-ruler" cx="80" cy="70" r="54" />
+                                <!-- Segmented Background Track -->
+                                <circle class="reactor-track" cx="80" cy="70" r="44" />
+                                <!-- Dynamic Glowing Data Arc -->
+                                <circle class="reactor-arc" id="cpu-arc" cx="80" cy="70" r="44" />
+                                <!-- Inner Decorative Ring -->
+                                <circle class="reactor-inner-ring" cx="80" cy="70" r="33" />
+                            </svg>
+                            <div class="reactor-readout">
+                                <span class="reactor-val" id="cpu-load">--%</span>
+                                <span class="reactor-name">CPU</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- RAM Multi-Ring Reactor Gauge -->
+                    <div class="hud-reactor-unit">
+                        <div class="hud-callout-header right">
+                            <div class="callout-line"></div>
+                            <span class="callout-tag">MEM_ALLOC // SYNC</span>
+                        </div>
+                        <div class="reactor-svg-box">
+                            <svg class="reactor-svg" viewBox="0 0 160 140">
+                                <path class="reactor-bracket" d="M 18 42 A 64 64 0 0 0 18 98" />
+                                <path class="reactor-bracket" d="M 142 42 A 64 64 0 0 1 142 98" />
+                                <circle class="reactor-ruler reverse" cx="80" cy="70" r="54" />
+                                <circle class="reactor-track" cx="80" cy="70" r="44" />
+                                <circle class="reactor-arc" id="ram-arc" cx="80" cy="70" r="44" />
+                                <circle class="reactor-inner-ring" cx="80" cy="70" r="33" />
+                            </svg>
+                            <div class="reactor-readout">
+                                <span class="reactor-val" id="ram-usage">--%</span>
+                                <span class="reactor-name">RAM</span>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Middle Row: Live Scrolling CPU History Waveform (Inspired by Image 2) -->
+                <div class="hud-waveform-panel">
+                    <div class="panel-micro-header">
+                        <span>CPU THREAD WAVEFORM</span>
+                        <span id="wave-peak">PEAK: 0%</span>
+                    </div>
+                    <canvas id="cpu-waveform" width="320" height="42"></canvas>
+                </div>
+
+                <!-- Bottom Row: Segmented Power / Battery Meter (Inspired by Image 4) -->
+                <div class="hud-power-panel">
+                    <div class="panel-micro-header">
+                        <span>SYS POWER CELL</span>
+                        <span id="bat-level">--%</span>
+                    </div>
+                    <div class="segmented-bar" id="bat-segments">
+                        <div class="seg-block"></div><div class="seg-block"></div>
+                        <div class="seg-block"></div><div class="seg-block"></div>
+                        <div class="seg-block"></div><div class="seg-block"></div>
+                        <div class="seg-block"></div><div class="seg-block"></div>
+                        <div class="seg-block"></div><div class="seg-block"></div>
+                        <div class="seg-block"></div><div class="seg-block"></div>
+                    </div>
+                </div>
+
             </div>
         </div>
 

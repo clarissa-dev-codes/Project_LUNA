@@ -184,3 +184,198 @@ textarea::placeholder {
     pointer-events: none;
     transform: scale(0.96);
 }
+
+/* ─────────────────────────────────────────────────────────
+    HUD TELEMETRY GAUGES
+   ───────────────────────────────────────────────────────── */
+.telemetry-hud-grid {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: calc(100% - 32px);
+    gap: clamp(8px, 1.2vmin, 14px);
+}
+
+.hud-rings-row {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    gap: clamp(8px, 1.5vmin, 20px);
+}
+
+.hud-reactor-unit {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 1;
+}
+
+/* Diagonal Callout Headers (Inspired by Image 3) */
+.hud-callout-header {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    margin-bottom: 2px;
+}
+.hud-callout-header.right {
+    justify-content: flex-end;
+}
+
+.callout-tag {
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 0.62rem;
+    letter-spacing: 1.5px;
+    color: var(--card-deep-lavender);
+    white-space: nowrap;
+}
+
+.callout-line {
+    height: 1px;
+    flex-grow: 1;
+    background: linear-gradient(90deg, var(--card-slate-shadow), transparent);
+}
+.hud-callout-header.right .callout-line {
+    background: linear-gradient(270deg, var(--card-slate-shadow), transparent);
+}
+
+/* Reactor SVG Sizing */
+.reactor-svg-box {
+    position: relative;
+    width: clamp(110px, 16vmin, 165px);
+    height: clamp(95px, 14vmin, 145px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.reactor-svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+/* Glowing Side Arc Brackets (Inspired by Image 4) */
+.reactor-bracket {
+    fill: none;
+    stroke: var(--luna-glow-core);
+    stroke-width: 3.5;
+    stroke-linecap: round;
+    filter: drop-shadow(0 0 6px rgba(253, 243, 255, 0.85));
+    opacity: 0.9;
+}
+
+/* Fine Rotating Ruler Tick Ring */
+.reactor-ruler {
+    fill: none;
+    stroke: var(--card-slate-shadow);
+    stroke-width: 1.5;
+    stroke-dasharray: 2 5;
+    transform-origin: 80px 70px;
+    animation: hud-spin 28s linear infinite;
+}
+.reactor-ruler.reverse {
+    animation: hud-spin-reverse 34s linear infinite;
+}
+
+@keyframes hud-spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+@keyframes hud-spin-reverse {
+    from { transform: rotate(360deg); }
+    to { transform: rotate(0deg); }
+}
+
+/* Background Segmented Track */
+.reactor-track {
+    fill: none;
+    stroke: rgba(148, 143, 176, 0.18);
+    stroke-width: 7;
+    stroke-dasharray: 6 3;
+}
+
+/* Active Glowing Data Arc (Circumference of r=44 is 276.46) */
+.reactor-arc {
+    fill: none;
+    stroke: var(--text-frosted-lilac);
+    stroke-width: 7;
+    stroke-dasharray: 276.46;
+    stroke-dashoffset: 276.46;
+    transform: rotate(-90deg);
+    transform-origin: 80px 70px;
+    filter: drop-shadow(0 0 8px rgba(211, 196, 227, 0.85));
+    transition: stroke-dashoffset 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.reactor-inner-ring {
+    fill: none;
+    stroke: var(--border-low-opacity);
+    stroke-width: 1;
+}
+
+/* Center Digital Readout */
+.reactor-readout {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font-family: 'Courier New', Courier, monospace;
+}
+
+.reactor-val {
+    font-size: clamp(1rem, 2vmin, 1.45rem);
+    font-weight: 700;
+    color: var(--luna-glow-core);
+    text-shadow: 0 0 10px rgba(253, 243, 255, 0.5);
+}
+
+.reactor-name {
+    font-size: 0.65rem;
+    letter-spacing: 2.5px;
+    color: var(--card-deep-lavender);
+}
+
+/* Waveform & Power Panels */
+.hud-waveform-panel,
+.hud-power-panel {
+    background: rgba(29, 32, 48, 0.45);
+    border: 1px solid var(--border-low-opacity);
+    border-radius: 6px;
+    padding: 6px 10px;
+}
+
+.panel-micro-header {
+    display: flex;
+    justify-content: space-between;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 0.65rem;
+    letter-spacing: 1.5px;
+    color: var(--card-deep-lavender);
+    margin-bottom: 4px;
+}
+
+#cpu-waveform {
+    width: 100%;
+    height: 36px;
+    display: block;
+}
+
+/* Segmented Power Blocks */
+.segmented-bar {
+    display: flex;
+    gap: 4px;
+    height: 10px;
+}
+
+.seg-block {
+    flex: 1;
+    background: rgba(148, 143, 176, 0.15);
+    border-radius: 2px;
+    transition: all 0.3s ease;
+}
+
+.seg-block.active {
+    background: var(--text-frosted-lilac);
+    box-shadow: 0 0 6px rgba(211, 196, 227, 0.6);
+}
