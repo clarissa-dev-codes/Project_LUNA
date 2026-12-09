@@ -15,6 +15,59 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 });
 
+/**
+ * Synthesizes clean sci-fi HUD chimes using the browser's built-in Web Audio API
+ */
+const LunaAudio = {
+    ctx: null,
+    sfxEnabled: true,
+
+    init() {
+        if (!this.ctx) {
+            this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+    },
+
+    playTone(freq, type = 'sine', duration = 0.15, delay = 0, vol = 0.12) {
+        if (!this.sfxEnabled) return;
+        this.init();
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(vol, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+    },
+
+    // Two-note ascending chime when activating L.U.N.A.
+    chimeActivate() {
+        this.playTone(523.25, 'sine', 0.16, 0, 0.12);     // C5
+        this.playTone(783.99, 'sine', 0.24, 0.09, 0.14);  // G5
+    },
+
+    // Descending soft chime when returning to standby
+    chimeStandby() {
+        this.playTone(659.25, 'sine', 0.16, 0, 0.10);     // E5
+        this.playTone(440.00, 'sine', 0.24, 0.09, 0.10);  // A4
+    },
+
+    // Crisp confirmation blip when a command succeeds
+    chimeConfirm() {
+        this.playTone(880.00, 'triangle', 0.12, 0, 0.08); // A5
+    }
+};
+
+
 function setupMoonInteraction() {
     const moonCore = document.getElementById('luna-core');
     const terminalFeed = document.getElementById('terminal-feed');
@@ -108,31 +161,25 @@ function startDashboardClock() {
     setInterval(updateTime, 1000);
 }
 
-//calculates the exact SVG to animate the glowing data arcs to make it look cool
-// Stores the last 40 CPU readings for the live scrolling waveform
 const cpuHistory = new Array(40).fill(0);
 
+//calculates the exact SVG to animate the glowing data arcs to make it look cool
 window.updateHardwareMetrics = function(cpu, ram, battery) {
-    const circumference = 276.46; // 2 * Math.PI * 44
+    const circumference = 276.46;
     const cpuNum = Math.max(0, Math.min(100, Number(cpu) || 0));
     const ramNum = Math.max(0, Math.min(100, Number(ram) || 0));
 
-    // 1. Update Multi-Ring Reactor Gauges
     function setReactorArc(arcId, textId, percent) {
         const arc = document.getElementById(arcId);
         const label = document.getElementById(textId);
-        if (arc) {
-            arc.style.strokeDashoffset = circumference - (percent / 100) * circumference;
-        }
-        if (label) {
-            label.textContent = `${Math.round(percent)}%`;
-        }
+        if (arc) arc.style.strokeDashoffset = circumference - (percent / 100) * circumference;
+        if (label) label.textContent = `${Math.round(percent)}%`;
     }
 
     setReactorArc('cpu-arc', 'cpu-load', cpuNum);
     setReactorArc('ram-arc', 'ram-usage', ramNum);
 
-    // 2. Update Live Scrolling CPU Waveform Graph
+    // Live CPU Thread Waveform
     cpuHistory.push(cpuNum);
     if (cpuHistory.length > 40) cpuHistory.shift();
 
@@ -142,11 +189,9 @@ window.updateHardwareMetrics = function(cpu, ram, battery) {
     const canvas = document.getElementById('cpu-waveform');
     if (canvas) {
         const ctx = canvas.getContext('2d');
-        const w = canvas.width;
-        const h = canvas.height;
+        const w = canvas.width, h = canvas.height;
         ctx.clearRect(0, 0, w, h);
 
-        // Draw subtle horizontal baseline
         ctx.strokeStyle = 'rgba(148, 143, 176, 0.2)';
         ctx.lineWidth = 1;
         ctx.beginPath();
@@ -154,7 +199,6 @@ window.updateHardwareMetrics = function(cpu, ram, battery) {
         ctx.lineTo(w, h / 2);
         ctx.stroke();
 
-        // Draw glowing lilac CPU waveform line
         ctx.strokeStyle = '#d3c4e3';
         ctx.lineWidth = 1.8;
         ctx.shadowColor = '#fdf3ff';
@@ -172,7 +216,7 @@ window.updateHardwareMetrics = function(cpu, ram, battery) {
         ctx.shadowBlur = 0;
     }
 
-    // 3. Update Segmented Power / Battery Meter
+    // 12-Segment Sys Power Cell
     const batEl = document.getElementById('bat-level');
     const segments = document.querySelectorAll('#bat-segments .seg-block');
     let batPercent = 100;
@@ -186,11 +230,8 @@ window.updateHardwareMetrics = function(cpu, ram, battery) {
     }
 
     const activeCount = Math.round((batPercent / 100) * segments.length);
-    segments.forEach((seg, idx) => {
-        if (idx < activeCount) seg.classList.add('active');
-        else seg.classList.remove('active');
-    });
-}
+    segments.forEach((seg, idx) => seg.classList.toggle('active', idx < activeCount));
+};
 
 
 

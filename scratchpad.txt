@@ -1,0 +1,5 @@
+Things that should be on the thing to be chosen:
+- Calendar
+- To Do Tracker
+- Email
+- Quick Launch dock for dev projects (Can be used for other files)

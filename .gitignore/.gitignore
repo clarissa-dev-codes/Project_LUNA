@@ -1,12 +1,24 @@
-# Local user data & personal settings
+# Personal local data & user preferences
 scratchpad.txt
 config.json
+todos.json
 
-# PyInstaller build artifacts (keep heavy compiled binaries out of Git)
+# Offline neural voice models (~61 MB binary files)
+voices/
+
+# Python virtual environment & cache
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# PyInstaller build artifacts
 build/
 dist/
 *.spec
 
-# Python cache files
-__pycache__/
-*.py[cod]
+# OS & editor clutter
+.DS_Store
+Thumbs.db
+.vscode/

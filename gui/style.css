@@ -379,3 +379,241 @@ textarea::placeholder {
     background: var(--text-frosted-lilac);
     box-shadow: 0 0 6px rgba(211, 196, 227, 0.6);
 }
+
+/* ─────────────────────────────────────────────────────────
+     UNIFIED HUD CARD HEADERS & TACTICAL ACCENTS
+   ───────────────────────────────────────────────────────── */
+.hud-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    border-bottom: 1px solid var(--border-low-opacity);
+    padding-bottom: 6px;
+    margin-bottom: 12px;
+}
+
+.hud-card-header h3 {
+    border-bottom: none;
+    padding-bottom: 0;
+    margin-bottom: 0;
+}
+
+.hud-sys-code {
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 0.65rem;
+    letter-spacing: 2px;
+    color: var(--card-slate-shadow);
+}
+
+/* Subtle Glowing Outer Corner Brackets on All 4 Cards */
+.widget-card {
+    position: relative;
+}
+.widget-card::after {
+    content: "";
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    border: 2px solid var(--text-frosted-lilac);
+    opacity: 0.55;
+    pointer-events: none;
+}
+.top-left::after     { top: 8px; left: 8px; border-right: none; border-bottom: none; border-top-left-radius: 6px; }
+.top-right::after    { top: 8px; right: 8px; border-left: none; border-bottom: none; border-top-right-radius: 6px; }
+.bottom-left::after  { bottom: 8px; left: 8px; border-right: none; border-top: none; border-bottom-left-radius: 6px; }
+.bottom-right::after { bottom: 8px; right: 8px; border-left: none; border-top: none; border-bottom-right-radius: 6px; }
+
+/* ── Top-Right Chronometer & Network HUD ── */
+.chrono-hud-grid {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: calc(100% - 32px);
+    gap: 10px;
+}
+
+.chrono-display-box {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: center;
+    flex-grow: 1;
+}
+
+.chrono-time-row {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    font-family: 'Courier New', Courier, monospace;
+}
+
+#dashboard-clock {
+    font-size: clamp(2.2rem, 5vmin, 3.8rem);
+    font-weight: 700;
+    color: var(--luna-glow-core);
+    text-shadow: 0 0 14px rgba(253, 243, 255, 0.45);
+    letter-spacing: 3px;
+}
+
+#dashboard-seconds {
+    font-size: clamp(1rem, 2vmin, 1.5rem);
+    color: var(--card-deep-lavender);
+    padding: 2px 6px;
+    border: 1px solid var(--border-low-opacity);
+    border-radius: 4px;
+    background: rgba(29, 32, 48, 0.5);
+}
+
+.chrono-date-tag {
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 0.75rem;
+    letter-spacing: 2.5px;
+    color: var(--card-deep-lavender);
+    margin-top: 4px;
+}
+
+.net-telemetry-panel {
+    background: rgba(29, 32, 48, 0.45);
+    border: 1px solid var(--border-low-opacity);
+    border-radius: 6px;
+    padding: 6px 10px;
+}
+
+.signal-bars-row {
+    display: flex;
+    gap: 5px;
+    height: 8px;
+}
+
+.sig-bar {
+    flex: 1;
+    background: rgba(148, 143, 176, 0.15);
+    border-radius: 2px;
+}
+.sig-bar.active {
+    background: var(--text-frosted-lilac);
+    box-shadow: 0 0 6px rgba(211, 196, 227, 0.5);
+}
+.sig-bar.pulse {
+    background: var(--luna-glow-core);
+    animation: sig-blink 1.5s infinite alternate;
+}
+@keyframes sig-blink {
+    from { opacity: 0.3; }
+    to { opacity: 1; box-shadow: 0 0 8px var(--luna-glow-core); }
+}
+
+/* ── Bottom-Left Data Buffer (Scratchpad) HUD ── */
+.buffer-hud-grid {
+    display: flex;
+    flex-direction: column;
+    height: calc(100% - 32px);
+}
+
+.buffer-frame {
+    flex-grow: 1;
+    background: rgba(29, 32, 48, 0.35);
+    border: 1px solid var(--border-low-opacity);
+    border-radius: 6px;
+    padding: 10px;
+}
+
+#scratchpad {
+    width: 100%;
+    height: 100%;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 0.85rem;
+    line-height: 1.5;
+    color: var(--luna-glow-core);
+}
+
+/* ── Bottom-Right Command Console HUD ── */
+.terminal-container {
+    display: flex;
+    flex-direction: column;
+    height: calc(100% - 32px);
+    min-height: 0; /* Prevents children from expanding past the card border */
+    justify-content: space-between;
+}
+
+#terminal-feed {
+    flex: 1;
+    min-height: 0; /* Forces internal scrollbar on long command logs */
+    overflow-y: auto;
+    margin-bottom: 8px;
+    padding-right: 4px;
+}
+
+.terminal-input-wrapper {
+    flex-shrink: 0; /* Locks the input bar so it never disappears */
+    display: flex;
+    align-items: center;
+    background: rgba(29, 32, 48, 0.55);
+    border: 1px solid var(--border-low-opacity);
+    border-radius: 6px;
+    padding: 8px 10px;
+}
+
+
+.prompt-chevron {
+    color: var(--luna-glow-core);
+    margin-right: 8px;
+    font-family: 'Courier New', Courier, monospace;
+    font-weight: 700;
+    text-shadow: 0 0 6px rgba(253, 243, 255, 0.6);
+}
+
+#terminal-input-box {
+    width: 100%;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: #ffffff;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 0.85rem;
+}
+
+/* ── Center L.U.N.A. Orbital Ring HUD ── */
+.luna-orbital-wrapper {
+    position: relative;
+    width: clamp(130px, 20vmin, 195px);
+    height: clamp(130px, 20vmin, 195px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.luna-orbital-svg {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    overflow: visible;
+}
+
+.orbital-ring-outer {
+    fill: none;
+    stroke: var(--card-slate-shadow);
+    stroke-width: 1.5;
+    stroke-dasharray: 12 6 2 6;
+    transform-origin: 100px 100px;
+    animation: hud-spin 35s linear infinite;
+    opacity: 0.7;
+}
+
+.orbital-arc-bracket {
+    fill: none;
+    stroke: var(--text-frosted-lilac);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    filter: drop-shadow(0 0 6px rgba(211, 196, 227, 0.7));
+}
+
+.luna-sub-status {
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 0.65rem;
+    letter-spacing: 3px;
+    color: var(--card-deep-lavender);
+    margin-top: 4px;
+}
+

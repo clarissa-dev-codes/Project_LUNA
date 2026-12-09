@@ -97,47 +97,92 @@
             </div>
         </div>
 
-        <!-- Top Right Widget -->
+                <!-- Top Right Widget: Tactical Chronometer & Network HUD -->
         <div class="widget-card top-right" id="widget-tr">
-            <h3>Clock & Network</h3>
-            <div class="widget-content">
-                <h1 id="dashboard-clock">00:00</h1>
-                <p id="network-status">Local Engine Active</p>
+            <div class="hud-card-header right">
+                <span class="hud-sys-code">SYS_CLK // 24H</span>
+                <h3>Chronometer &amp; Net</h3>
             </div>
-        </div>
-
-        <!-- Bottom Left Widget -->
-        <div class="widget-card bottom-left" id="widget-bl">
-            <h3>Productivity</h3>
-            <div class="widget-content">
-                <textarea id="scratchpad" placeholder="Luna's local scratchpad... Write thoughts or snippets here."></textarea>
-            </div>
-        </div>
-
-        <!-- Bottom Right Widget -->
-         <div class="widget-card bottom-right" id="widget-br">
-            <h3>System Terminal</h3>
-            <div class="terminal-container" style="display: flex; flex-direction: column; height: calc(100% - 30px); justify-content: space-between;">
-                <!-- Feed window locked to a fixed scrollable height inside the box boundaries -->
-                <div id="terminal-feed" style="flex-grow: 1; height: 130px; overflow-y: auto; margin-bottom: 10px;">Luna: Command dispatcher structure online, ma'am.</div>
+            <div class="widget-content chrono-hud-grid">
                 
-                <!-- Input field line cleanly nested inside the card border lines -->
-                <div class="terminal-input-wrapper" style="display: flex; align-items: center; border-top: 1px solid var(--border-low-opacity); padding-top: 10px; background: transparent;">
-                    <span style="color: #38bdf8; margin-right: 8px; font-family: monospace; font-weight: bold;">$</span>
-                    <input type="text" id="terminal-input-box" placeholder="Issue a utility command..." style="width: 100%; background: transparent; border: none; outline: none; color: #ffffff; font-family: monospace; font-size: 0.85rem;" />
+                <!-- Digital Time Readout with Live Seconds -->
+                <div class="chrono-display-box">
+                    <div class="chrono-time-row">
+                        <span id="dashboard-clock">00:00</span>
+                        <span id="dashboard-seconds">00</span>
+                    </div>
+                    <div id="dashboard-date" class="chrono-date-tag">INITIALIZING DATE MATRIX...</div>
+                </div>
+
+                <!-- Network & Engine Uplink Telemetry Bars -->
+                <div class="net-telemetry-panel">
+                    <div class="panel-micro-header">
+                        <span id="network-status">UPLINK: LOCAL ENGINE</span>
+                        <span>LATENCY: 0.4ms</span>
+                    </div>
+                    <div class="signal-bars-row">
+                        <div class="sig-bar active"></div>
+                        <div class="sig-bar active"></div>
+                        <div class="sig-bar active"></div>
+                        <div class="sig-bar active"></div>
+                        <div class="sig-bar active"></div>
+                        <div class="sig-bar active"></div>
+                        <div class="sig-bar active"></div>
+                        <div class="sig-bar pulse"></div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Bottom Left Widget: Tactical Data Log / Scratchpad -->
+        <div class="widget-card bottom-left" id="widget-bl">
+            <div class="hud-card-header">
+                <h3>Data Buffer</h3>
+                <span class="hud-sys-code" id="save-indicator">SYNC // IDLE</span>
+            </div>
+            <div class="widget-content buffer-hud-grid">
+                <div class="buffer-frame">
+                    <textarea id="scratchpad" placeholder="// Enter tactical notes, code snippets, or V2 wishlist items..."></textarea>
+                </div>
+                <div class="panel-micro-header" style="margin-top: 6px; margin-bottom: 0;">
+                    <span>STORAGE: SCRATCHPAD.TXT</span>
+                    <span id="char-counter">0 CHARS</span>
                 </div>
             </div>
         </div>
 
+        <!-- Bottom Right Widget: Tactical Command Console -->
+        <div class="widget-card bottom-right" id="widget-br">
+            <div class="hud-card-header right">
+                <span class="hud-sys-code">DISPATCH // READY</span>
+                <h3>Command Console</h3>
+            </div>
+            <div class="widget-content terminal-container">
+                <div id="terminal-feed">Luna: All HUD subsystems calibrated and online.</div>
+                <div class="terminal-input-wrapper">
+                    <span class="prompt-chevron">&gt;_</span>
+                    <input type="text" id="terminal-input-box" placeholder="Enter system directive..." />
+                </div>
+            </div>
+        </div>
+    </div>
 
-    <!-- Center Luna Orb Layer (Sits on top of the grid) -->
+    <!-- Dead Center L.U.N.A. Orbital Core -->
     <div class="luna-center-container">
-        
-        <div class="luna-moon state-idle" id="luna-core">
-            <div class="crescent-mask"></div>
+        <div class="luna-orbital-wrapper">
+            <!-- Rotating Outer HUD Ring around the Moon -->
+            <svg class="luna-orbital-svg" viewBox="0 0 200 200">
+                <circle class="orbital-ring-outer" cx="100" cy="100" r="92" />
+                <path class="orbital-arc-bracket" d="M 18 65 A 88 88 0 0 0 18 135" />
+                <path class="orbital-arc-bracket" d="M 182 65 A 88 88 0 0 1 182 135" />
+            </svg>
+            <div class="luna-moon state-idle" id="luna-core"></div>
         </div>
         <div class="luna-label">L.U.N.A.</div>
+        <div class="luna-sub-status" id="luna-status-tag">STANDBY</div>
     </div>
+
 
     <script src="script.js"></script>
 </body>
